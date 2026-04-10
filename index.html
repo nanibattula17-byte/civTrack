@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Focus System</title>
+
+<style>
+body {
+  margin:0;
+  font-family:-apple-system;
+  background:#0a0a0a;
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  text-align:center;
+}
+
+.screen { display:none; }
+.active { display:block; }
+
+button {
+  padding:12px 20px;
+  margin:10px;
+  border:none;
+  border-radius:10px;
+  background:#2563eb;
+  color:white;
+  cursor:pointer;
+}
+
+input {
+  padding:10px;
+  border-radius:8px;
+  border:none;
+}
+
+.subject {
+  padding:10px;
+  margin:5px;
+  background:#111;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+.subject:hover { background:#2563eb; }
+
+.quote { color:#38bdf8; margin-top:20px; }
+#msg { margin-top:15px; color:#22c55e; }
+</style>
+</head>
+
+<body>
+
+<div id="nameScreen" class="screen active">
+<h2>Enter Your Name</h2>
+<input id="nameInput">
+<br>
+<button id="saveBtn">Continue</button>
+</div>
+
+<div id="welcomeScreen" class="screen">
+<h1 id="welcomeText"></h1>
+<p id="time"></p>
+<p id="msg"></p>
+
+<button id="foodYes">Had Breakfast</button>
+<button id="foodNo">Not Yet</button>
+</div>
+
+<div id="attendanceScreen" class="screen">
+<h2>Where are you?</h2>
+<p id="msg"></p>
+
+<button id="hallBtn">Study Hall</button>
+<button id="homeBtn2">Home</button>
+<button id="skipBtn">Not Studying</button>
+</div>
+
+<div id="subjectScreen" class="screen">
+<h2>Select Subject</h2>
+<div id="subjects"></div>
+</div>
+
+<div id="modeScreen" class="screen">
+<h2>Mode</h2>
+<button id="lectureBtn">Lecture</button>
+<button id="selfBtn">Self Prep</button>
+</div>
+
+<div id="focusScreen" class="screen">
+<h2 id="subjectName"></h2>
+<h1 id="timer">00:00</h1>
+
+<button id="aiBtn">Ask Doubt</button>
+<br>
+<button id="endBtn">End</button>
+</div>
+
+<div id="resultScreen" class="screen">
+<h2>Session Complete</h2>
+<p id="result"></p>
+
+<div class="quote">
+ONE MOMENTARY LAPSE OF CONCENTRATION CAN RUIN YOUR ATTEMPT.<br>
+RISE AGAIN.
+</div>
+
+<button id="waterBtn">Drink Water</button>
+<button id="gymBtn">Gym Done</button>
+
+<p id="msg"></p>
+
+<br>
+<button id="homeBtn">Home</button>
+</div>
+
+<script>
+
+// 🔊 SOUND FIX (IMPORTANT)
+function play(){
+  let audio = new Audio("https://www.soundjay.com/buttons/sounds/button-3.mp3");
+  audio.play().catch(()=>{}); // prevents block error
+}
+
+// VARIABLES
+let name = localStorage.getItem("name") || "";
+let seconds=0, timer, currentSubject="";
+
+const subjects = ["Polity","History","Geography","Economy","Environment"];
+
+// SCREEN
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+// GREETING
+function greet(){
+  let h=new Date().getHours();
+  let msg = h<12?"Good Morning":h<18?"Good Afternoon":"Good Evening";
+  document.getElementById("welcomeText").innerText =
+    "Hey "+name+", "+msg;
+}
+
+// TIME
+setInterval(()=>{
+  let el=document.getElementById("time");
+  if(el) el.innerText=new Date().toLocaleString();
+},1000);
+
+// SUBJECTS
+function renderSubjects(){
+  let box=document.getElementById("subjects");
+  box.innerHTML="";
+  subjects.forEach(s=>{
+    let div=document.createElement("div");
+    div.className="subject";
+    div.innerText=s;
+    div.onclick=()=>{
+      play();
+      currentSubject=s;
+      show("modeScreen");
+    };
+    box.appendChild(div);
+  });
+}
+
+// TIMER
+function startFocus(type){
+  play();
+  seconds=0;
+  document.getElementById("subjectName").innerText =
+    currentSubject+" - "+type;
+
+  show("focusScreen");
+
+  timer=setInterval(()=>{
+    seconds++;
+    let m=Math.floor(seconds/60);
+    let s=seconds%60;
+    document.getElementById("timer").innerText =
+      `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+  },1000);
+}
+
+function endFocus(){
+  play();
+  clearInterval(timer);
+  let mins=Math.floor(seconds/60);
+
+  document.getElementById("result").innerText =
+    mins+" minutes completed";
+
+  show("resultScreen");
+}
+
+// MESSAGE
+function msg(text){
+  document.querySelectorAll("#msg").forEach(el=>el.innerText=text);
+}
+
+// EVENTS
+document.getElementById("saveBtn").onclick = ()=>{
+  play();
+  name=document.getElementById("nameInput").value;
+  localStorage.setItem("name",name);
+  greet();
+  show("welcomeScreen");
+};
+
+// BREAKFAST
+document.getElementById("foodYes").onclick = ()=>{
+  play();
+  msg("Ahaaa 🔥 energy full!");
+  setTimeout(()=>show("attendanceScreen"),1000);
+};
+
+document.getElementById("foodNo").onclick = ()=>{
+  play();
+  msg("Velli thinu bro 🍽️ then come back strong!");
+};
+
+// ATTENDANCE
+document.getElementById("hallBtn").onclick = ()=>{
+  play();
+  msg("Gym ki vellava? 💪 Stay disciplined!");
+  setTimeout(()=>show("subjectScreen"),1500);
+};
+
+document.getElementById("homeBtn2").onclick = ()=>{
+  play();
+  show("subjectScreen");
+};
+
+document.getElementById("skipBtn").onclick = ()=>{
+  play();
+  msg("Rest if needed. Come back stronger 🔥");
+};
+
+// MODE
+document.getElementById("lectureBtn").onclick = ()=>startFocus("Lecture");
+document.getElementById("selfBtn").onclick = ()=>startFocus("Self Prep");
+
+// ACTIONS
+document.getElementById("endBtn").onclick = endFocus;
+
+document.getElementById("waterBtn").onclick = ()=>{
+  play();
+  msg("Stay hydrated 💧");
+};
+
+document.getElementById("gymBtn").onclick = ()=>{
+  play();
+  msg("Gym kellu mayya 💪🔥");
+};
+
+document.getElementById("aiBtn").onclick = ()=>{
+  play();
+  let c=prompt("1: ChatGPT  2: Google");
+  if(c=="1") window.open("https://chat.openai.com");
+  else if(c=="2") window.open("https://google.com");
+};
+
+document.getElementById("homeBtn").onclick = ()=>{
+  play();
+  show("welcomeScreen");
+};
+
+// INIT
+if(name){
+  greet();
+  show("welcomeScreen");
+}
+renderSubjects();
+
+</script>
+
+</body>
+</html>
